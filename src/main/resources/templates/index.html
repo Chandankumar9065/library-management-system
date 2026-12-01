@@ -130,6 +130,7 @@
 <div class="card" style="--accent:#16a085"><div class="icon">📥</div><p>Returned Books</p><h2 id="dashReturned">0</h2></div>
 <div class="card" style="--accent:#ee5253"><div class="icon">⏰</div><p>Overdue Books</p><h2 id="dashOverdue">0</h2></div>
 </div>
+<div class="section-banner"><div class="page-toolbar"><div><h3>Demo data</h3><p>Creates fictional books and student profiles only; no student login accounts.</p></div><button id="addDemoDataButton" class="btn" onclick="addDemoLibraryData()">Add 50 Books + 20 Students</button></div></div>
 <div class="mini-card-row">
 <div class="mini-card" style="--soft:#e8e5ff;cursor:pointer" onclick="openActiveSubscriptions()"><div class="mini-icon">🎫</div><p>ACTIVE SUBSCRIPTIONS</p><strong id="activeSubCount">0</strong></div>
 <div class="mini-card" style="--soft:#e2f8f2"><div class="mini-icon">🔄</div><p>RENEWALS THIS MONTH</p><strong>—</strong></div>
@@ -395,6 +396,6 @@
 
 <div id="toastWrap"></div>
 <script>function toggleLoginPassword(){const input=document.getElementById('loginPass');const button=document.querySelector('.password-toggle');if(!input)return;const showing=input.type==='text';input.type=showing?'password':'text';if(button)button.textContent=showing?'👁':'🙈';}</script>
-<script src="/js/app.js?v=auth-feedback-1"></script>
+<script src="/js/app.js?v=demo-data-1"></script>
 </body>
 </html>

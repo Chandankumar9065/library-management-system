@@ -706,6 +706,121 @@ async function loadStudentsFromDatabase(){
   }
 }
 
+async function addDemoLibraryData(){
+  const button=document.getElementById('addDemoDataButton');
+  if(!button||button.disabled)return;
+
+  if(!window.confirm(
+    'Add 50 fictional books and 20 fictional student profiles? Demo ISBNs will be used. No student login accounts will be created.'
+  )){
+    return;
+  }
+
+  button.disabled=true;
+  button.textContent='Adding demo records...';
+
+  try{
+    const [existingBooks,existingStudents]=await Promise.all([
+      apiJson(API.books),
+      apiJson(API.students)
+    ]);
+
+    if(!Array.isArray(existingBooks)||!Array.isArray(existingStudents)){
+      throw new Error('The current books or students could not be verified.');
+    }
+
+    const categories=[
+      'Mathematics',
+      'Science',
+      'Computer Studies',
+      'History',
+      'Literature'
+    ];
+    const demoBooks=Array.from({length:50},(_,index)=>{
+      const number=String(index+1).padStart(3,'0');
+      const category=categories[index%categories.length];
+      return {
+        title:'Sample Book '+number+' - '+category,
+        author:'Sample Author '+String(Math.floor(index/5)+1).padStart(2,'0'),
+        category,
+        isbn:'DEMO-BOOK-'+number,
+        quantity:1,
+        available:true
+      };
+    });
+    const demoStudents=Array.from({length:20},(_,index)=>{
+      const number=String(index+1).padStart(3,'0');
+      return {
+        name:'Demo Student '+String(index+1).padStart(2,'0'),
+        email:'demo.student'+String(index+1).padStart(2,'0')+'@example.invalid',
+        phone:'',
+        studentId:'DEMO-STU-'+number,
+        enrollmentNo:'DEMO-ENR-'+number,
+        course:'Sample Course',
+        booksIssued:0,
+        subscription:'Active',
+        active:true
+      };
+    });
+
+    const existingIsbns=new Set(
+      existingBooks.map(book=>String(book.isbn||'').trim().toLowerCase())
+    );
+    const existingStudentIds=new Set(
+      existingStudents.map(student=>String(student.studentId||'').trim().toLowerCase())
+    );
+    const existingStudentEmails=new Set(
+      existingStudents.map(student=>String(student.email||'').trim().toLowerCase())
+    );
+    let booksAdded=0;
+    let studentsAdded=0;
+
+    for(const book of demoBooks){
+      const key=book.isbn.toLowerCase();
+      if(existingIsbns.has(key))continue;
+      await apiJson(API.books,{
+        method:'POST',
+        body:JSON.stringify(book)
+      });
+      existingIsbns.add(key);
+      booksAdded++;
+    }
+
+    for(const student of demoStudents){
+      const id=student.studentId.toLowerCase();
+      const email=student.email.toLowerCase();
+      if(existingStudentIds.has(id)||existingStudentEmails.has(email))continue;
+      await apiJson(API.students,{
+        method:'POST',
+        body:JSON.stringify(student)
+      });
+      existingStudentIds.add(id);
+      existingStudentEmails.add(email);
+      studentsAdded++;
+    }
+
+    await Promise.all([
+      loadBooksFromDatabase(),
+      loadStudentsFromDatabase()
+    ]);
+
+    const message=booksAdded||studentsAdded
+      ?'Added '+booksAdded+' books and '+studentsAdded+' student profiles. Existing demo records were skipped; no login accounts were created.'
+      :'All demo records already exist; no duplicates were added.';
+    notify('Demo data ready',message,'success');
+  }catch(error){
+    console.error('Demo data creation failed:',error);
+    notify(
+      'Demo data could not be completed',
+      error.message||'Some demo records may not have been added. You can retry safely.',
+      'error'
+    );
+  }finally{
+    button.disabled=false;
+    button.textContent='Add 50 Books + 20 Students';
+  }
+}
+
 function updateAdminSummary(){
   const totalCopies=dbBooks.reduce(
     (total,book)=>total+Math.max(0,Number(book.quantity)||0),
