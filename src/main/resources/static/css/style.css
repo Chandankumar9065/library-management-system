@@ -249,7 +249,7 @@ th,td{min-width:100px}
 
 @media(max-width:600px){
   .layout{display:block}
-  .sidebar{position:relative;inset:auto;width:100%;height:auto;padding:10px 12px;box-shadow:0 6px 20px #171a3b18}
+  .sidebar{display:block;position:relative;inset:auto;width:100%;height:auto;padding:10px 12px;box-shadow:0 6px 20px #171a3b18}
   .logo{margin:0 5px 8px;font-size:16px}
   .logo span{font-size:23px}
   .nav{display:flex;gap:6px;overflow-x:auto;padding-bottom:3px;scrollbar-width:thin}
