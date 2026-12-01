@@ -3881,20 +3881,6 @@ document.addEventListener(
 
 
       /* =========================
-         DATABASE INITIAL LOAD
-      ========================= */
-
-      await loadStudentsFromDatabase();
-
-      await loadBooksFromDatabase();
-
-      await loadIssueHistory();
-
-      await loadPaymentHistory();
-      await loadActiveSubscriptionCount();
-
-
-      /* =========================
          EVENTS
       ========================= */
 
