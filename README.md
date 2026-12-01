@@ -2,6 +2,11 @@
 
 A Spring Boot and MySQL web application for managing library books, students, memberships, and issue/return records.
 
+## Live Demo
+
+- Short link: [https://is.gd/librarymanagementsystem](https://is.gd/librarymanagementsystem)
+- Direct Railway link: [https://library-management-system-production-da47416f.up.railway.app](https://library-management-system-production-da47416f.up.railway.app)
+
 ## Requirements
 
 - JDK 17 or newer
