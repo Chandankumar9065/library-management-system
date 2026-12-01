@@ -4,7 +4,11 @@ import com.example.librarymanagementsystem.entity.Student;
 import com.example.librarymanagementsystem.entity.User;
 import com.example.librarymanagementsystem.repository.StudentRepository;
 import com.example.librarymanagementsystem.repository.UserRepository;
+import com.example.librarymanagementsystem.security.SessionIdentity;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpSession;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -13,8 +17,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
-import java.util.Locale;
 import java.nio.charset.StandardCharsets;
+import java.util.Locale;
 import java.util.UUID;
 import java.util.regex.Pattern;
 
@@ -88,7 +92,10 @@ public class UserController {
 
     @PostMapping("/login")
     @Transactional
-    public LoginResponse login(@RequestBody LoginRequest request) {
+    public LoginResponse login(
+            @RequestBody LoginRequest request,
+            HttpServletRequest servletRequest
+    ) {
         if (request == null
                 || request.username == null
                 || request.password == null
@@ -97,18 +104,44 @@ public class UserController {
             return new LoginResponse(false, null, null, null);
         }
 
-        return users.findByUsernameIgnoreCase(request.username.trim())
+        User user = users.findByUsernameIgnoreCase(request.username.trim())
                 .filter(User::isActive)
-                .filter(user -> verifyPassword(user, request.password))
-                .map(user -> new LoginResponse(
-                        true,
-                        normalizeRole(user.getRole()),
-                        user.getUsername(),
-                        students.findByEmailIgnoreCase(user.getUsername())
-                                .map(Student::getStudentId)
-                                .orElse(null)
-                ))
-                .orElseGet(() -> new LoginResponse(false, null, null, null));
+                .filter(candidate -> verifyPassword(candidate, request.password))
+                .orElse(null);
+        if (user == null) {
+            return new LoginResponse(false, null, null, null);
+        }
+
+        String role = normalizeRole(user.getRole());
+        if (request.role != null && !role.equals(normalizeRole(request.role))) {
+            return new LoginResponse(false, role, null, null);
+        }
+
+        HttpSession existingSession = servletRequest.getSession(false);
+        if (existingSession != null) {
+            existingSession.invalidate();
+        }
+        HttpSession session = servletRequest.getSession(true);
+        session.setAttribute(SessionIdentity.USERNAME_ATTRIBUTE, user.getUsername());
+        session.setAttribute(SessionIdentity.ROLE_ATTRIBUTE, role);
+
+        return new LoginResponse(
+                true,
+                role,
+                user.getUsername(),
+                students.findByEmailIgnoreCase(user.getUsername())
+                        .map(Student::getStudentId)
+                        .orElse(null)
+        );
+    }
+
+    @PostMapping("/logout")
+    public ResponseEntity<Void> logout(HttpServletRequest servletRequest) {
+        HttpSession session = servletRequest.getSession(false);
+        if (session != null) {
+            session.invalidate();
+        }
+        return ResponseEntity.noContent().build();
     }
 
     @PostMapping("/change-password")
@@ -196,6 +229,7 @@ public class UserController {
     public static class LoginRequest {
         public String username;
         public String password;
+        public String role;
     }
 
     public static class ChangePasswordRequest {

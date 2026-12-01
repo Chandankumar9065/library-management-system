@@ -6,8 +6,11 @@ import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.annotation.Bean;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
+
+import java.nio.charset.StandardCharsets;
 
 @SpringBootApplication
 public class LibraryManagementSystemApplication {
@@ -19,10 +22,29 @@ public class LibraryManagementSystemApplication {
     }
 
     @Bean
-    CommandLineRunner seedUsers(UserRepository repo, PasswordEncoder passwordEncoder){
+    CommandLineRunner seedUsers(
+            UserRepository repo,
+            PasswordEncoder passwordEncoder,
+            @Value("${app.seed-default-users:true}") boolean seedDefaultUsers,
+            @Value("${app.admin.username:}") String adminUsername,
+            @Value("${app.admin.password:}") String adminPassword
+    ) {
         return args -> {
-            seedUser(repo, passwordEncoder, "admin", "admin123", "admin");
-            seedUser(repo, passwordEncoder, "student", "student123", "student");
+            if (seedDefaultUsers) {
+                seedUser(repo, passwordEncoder, "admin", "admin123", "admin");
+                seedUser(repo, passwordEncoder, "student", "student123", "student");
+                return;
+            }
+
+            if (adminUsername.isBlank()
+                    || adminPassword.isBlank()
+                    || adminPassword.getBytes(StandardCharsets.UTF_8).length < 16
+                    || adminPassword.getBytes(StandardCharsets.UTF_8).length > 72) {
+                throw new IllegalStateException(
+                        "Production requires ADMIN_USERNAME and an ADMIN_PASSWORD of 16 to 72 UTF-8 bytes."
+                );
+            }
+            seedUser(repo, passwordEncoder, adminUsername.trim(), adminPassword, "admin");
         };
     }
 

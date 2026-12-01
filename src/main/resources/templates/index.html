@@ -207,7 +207,7 @@
 <div class="card" style="--accent:#ff9f43"><div class="icon">⏰</div><p>Due Soon</p><h2 id="studentDueSoon">0</h2></div>
 <div class="card" style="--accent:#16a085"><div class="icon">💰</div><p>Total Fine</p><h2 id="studentFineTotal">₹0</h2></div>
 </div>
-<div class="subscription-card" style="margin-bottom:18px"><div class="sub-row"><div><h3>🎟️ My Library Subscription</h3><p id="studentSubSummary">No active subscription? Choose a plan and pay online from here.</p></div><div><button class="btn" onclick="openStudentPlans()">Get / Renew Subscription</button></div></div></div>
+<div class="subscription-card" style="margin-bottom:18px"><div class="sub-row"><div><h3>🎟️ My Library Subscription</h3><p id="studentSubSummary">No active subscription. You can request a plan for library staff to review.</p></div><div><button class="btn" onclick="openStudentPlans()">Request Subscription</button></div></div></div>
 <div class="box"><h3>📖 My Current Books</h3><table style="margin-top:16px"><thead><tr><th>Book</th><th>Issue Date</th><th>Due Date</th><th>Fine</th><th>Status</th></tr></thead>
 <tbody id="studentDashboardIssues"><tr><td colspan="5" class="empty-state">Your current issues will appear here.</td></tr></tbody></table></div></section>
 
@@ -322,28 +322,25 @@
 <!-- STUDENT PLANS MODAL -->
 <div id="studentPlansModal" class="modal-backdrop" onclick="closeSimpleModal('studentPlansModal',event)">
 <div class="modal form-modal" style="max-width:950px" onclick="event.stopPropagation()">
-<div class="modal-head" style="background:linear-gradient(135deg,#5f48dc,#8e7cff)"><h3>💳 Choose Your Library Subscription</h3><button class="modal-close" onclick="closeSimpleModal('studentPlansModal')">×</button></div>
+<div class="modal-head" style="background:linear-gradient(135deg,#5f48dc,#8e7cff)"><h3>🎟️ Choose a Subscription Plan</h3><button class="modal-close" onclick="closeSimpleModal('studentPlansModal')">×</button></div>
 <div class="modal-body">
-<p style="color:#7c8798;margin-top:0">Choose a plan, then continue to secure online payment.</p>
+<p style="color:#7c8798;margin-top:0">Choose a plan to send a request. No payment is processed in this app.</p>
 <div class="plan-grid">
-<div class="plan-card"><h4>Monthly</h4><div class="plan-price">₹500</div><ul><li>30 days access</li><li>Library account active</li><li>Renew anytime</li></ul><button class="btn" onclick="startPayment('Monthly',500)">Pay ₹500</button></div>
-<div class="plan-card"><span class="popular">POPULAR</span><h4>Quarterly</h4><div class="plan-price">₹1,200</div><ul><li>90 days access</li><li>Better value</li><li>Renew anytime</li></ul><button class="btn" onclick="startPayment('Quarterly',1200)">Pay ₹1,200</button></div>
-<div class="plan-card"><h4>Annual</h4><div class="plan-price">₹4,000</div><ul><li>365 days access</li><li>Full-year membership</li><li>Renew anytime</li></ul><button class="btn" onclick="startPayment('Annual',4000)">Pay ₹4,000</button></div>
+<div class="plan-card"><h4>Monthly</h4><div class="plan-price">₹500</div><ul><li>30 days access</li><li>Library account active</li><li>Renew anytime</li></ul><button class="btn" onclick="startPayment('Monthly',500)">Request ₹500 plan</button></div>
+<div class="plan-card"><span class="popular">POPULAR</span><h4>Quarterly</h4><div class="plan-price">₹1,200</div><ul><li>90 days access</li><li>Better value</li><li>Renew anytime</li></ul><button class="btn" onclick="startPayment('Quarterly',1200)">Request ₹1,200 plan</button></div>
+<div class="plan-card"><h4>Annual</h4><div class="plan-price">₹4,000</div><ul><li>365 days access</li><li>Full-year membership</li><li>Renew anytime</li></ul><button class="btn" onclick="startPayment('Annual',4000)">Request ₹4,000 plan</button></div>
 </div>
-<div class="notice" style="margin-top:16px">🔒 Online payment UI is ready. For real money collection, connect this checkout to your Razorpay/Stripe backend order API.</div>
+<div class="notice" style="margin-top:16px">This submits a request only. Library staff must confirm the subscription and arrange payment separately.</div>
 </div></div></div>
 
-<!-- PAYMENT MODAL -->
+<!-- SUBSCRIPTION REQUEST MODAL -->
 <div id="paymentModal" class="modal-backdrop" onclick="closeSimpleModal('paymentModal',event)">
 <div class="modal" onclick="event.stopPropagation()">
-<div class="modal-head" style="background:linear-gradient(135deg,#0ea5a4,#22c55e)"><h3>💳 Secure Online Payment</h3><button class="modal-close" onclick="closeSimpleModal('paymentModal')">×</button></div>
+<div class="modal-head" style="background:linear-gradient(135deg,#0ea5a4,#22c55e)"><h3>Review Subscription Request</h3><button class="modal-close" onclick="closeSimpleModal('paymentModal')">×</button></div>
 <div class="modal-body">
 <div class="payment-summary"><span id="paymentPlan">Monthly Subscription</span><strong id="paymentAmount">₹500</strong></div>
-<div class="field"><label>PAYMENT METHOD</label></div>
-<div class="payment-methods"><div class="pay-method selected" onclick="selectPayMethod(this,'UPI')">📱 UPI</div><div class="pay-method" onclick="selectPayMethod(this,'Card')">💳 Card</div><div class="pay-method" onclick="selectPayMethod(this,'Net Banking')">🏦 Net Banking</div></div>
-<div id="paymentFields" class="field"><label>UPI ID</label><input id="upiId" placeholder="example@upi"></div>
-<div class="notice">🔐 In the final Spring Boot version, this button should create a gateway order on the server and verify the payment signature before activating the subscription.</div>
-<div class="modal-actions"><button class="action" onclick="closeSimpleModal('paymentModal')">Cancel</button><button class="btn green" onclick="completeDemoPayment()">Pay Now</button></div>
+<div class="notice">Submitting this request does not charge you or activate a subscription. Library staff will review it.</div>
+<div class="modal-actions"><button class="action" onclick="closeSimpleModal('paymentModal')">Cancel</button><button class="btn green" onclick="submitSubscriptionRequest()">Submit Request</button></div>
 </div></div></div>
 
 <!-- SUBSCRIPTION MODAL -->

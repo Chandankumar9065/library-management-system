@@ -1,4 +1,12 @@
-function logout() {
+async function logout() {
+    try {
+        await apiJson(API.users + '/logout', { method: 'POST' });
+    } catch (error) {
+        console.error('Logout error:', error);
+        notify('Logout Failed', error.message || 'The server session could not be ended.', 'error');
+        return;
+    }
+
     document.getElementById('adminApp').classList.add('hidden');
     document.getElementById('studentApp').classList.add('hidden');
 
@@ -459,8 +467,7 @@ const subscriptionMembers=[
 
 let selectedPayment={
   plan:'Monthly',
-  fee:500,
-  method:'UPI'
+  fee:500
 };
 
 function openActiveSubscriptions() {
@@ -519,8 +526,7 @@ function startPayment(plan,fee){
 
   selectedPayment={
     plan,
-    fee,
-    method:'UPI'
+    fee
   };
 
   document.getElementById('paymentPlan')
@@ -531,66 +537,11 @@ function startPayment(plan,fee){
     .textContent=
     '₹'+fee.toLocaleString('en-IN');
 
-  document.querySelectorAll('.pay-method')
-    .forEach((x,i)=>
-      x.classList.toggle('selected',i===0)
-    );
-
-  document.getElementById('paymentFields')
-    .innerHTML=
-    '<label>UPI ID</label>'+
-    '<input id="upiId" placeholder="example@upi">';
-
   document.getElementById('studentPlansModal')
     .classList.remove('show');
 
   document.getElementById('paymentModal')
     .classList.add('show');
-}
-
-function selectPayMethod(el,method){
-
-  selectedPayment.method=method;
-
-  document.querySelectorAll('.pay-method')
-    .forEach(x=>x.classList.remove('selected'));
-
-  el.classList.add('selected');
-
-  const f=
-    document.getElementById('paymentFields');
-
-  if(method==='UPI'){
-    f.innerHTML=
-      '<label>UPI ID</label>'+
-      '<input id="upiId" placeholder="example@upi">';
-  }
-  else if(method==='Card'){
-    f.innerHTML=
-      '<label>Card Number</label>'+
-      '<input id="cardNumber" placeholder="XXXX XXXX XXXX XXXX">'+
-      '<div class="payment-row">'+
-      '<div>'+
-      '<label>Expiry</label>'+
-      '<input id="cardExpiry" placeholder="MM/YY">'+
-      '</div>'+
-      '<div>'+
-      '<label>CVV</label>'+
-      '<input id="cardCvv" placeholder="CVV" type="password">'+
-      '</div>'+
-      '</div>';
-  }
-  else{
-    f.innerHTML=
-      '<label>Bank</label>'+
-      '<select id="bankName">'+
-      '<option>Select Bank</option>'+
-      '<option>SBI</option>'+
-      '<option>HDFC Bank</option>'+
-      '<option>ICICI Bank</option>'+
-      '<option>Axis Bank</option>'+
-      '</select>';
-  }
 }
 
 function closePaymentModal(){
@@ -2809,9 +2760,15 @@ function renderActiveSubscriptionCount(subscriptions){
       isSubscriptionActive(item)&&
       String(item.studentId||'').trim().toLowerCase()===currentId
     );
+    const pendingForStudent=subscriptions.find(item=>
+      String(item.studentId||'').trim().toLowerCase()===currentId&&
+      String(item.paymentStatus||'').toLowerCase()==='pending'
+    );
     studentSubscription.textContent=activeForStudent
       ?activeForStudent.plan+' plan active until '+formatDate(activeForStudent.expiryDate)+'.'
-      :'No active subscription? Choose a plan and pay online from here.';
+      :pendingForStudent
+        ?pendingForStudent.plan+' plan request is awaiting library staff approval.'
+        :'No active subscription. You can request a plan for library staff to review.';
   }
 }
 
@@ -2949,7 +2906,7 @@ async function openActiveSubscriptions(){
    PAYMENT — DATABASE
 ========================================================= */
 
-async function completeDemoPayment(){
+async function submitSubscriptionRequest(){
 
   const studentId =
     savedProfile?.studentId || '';
@@ -2996,9 +2953,9 @@ async function completeDemoPayment(){
         selectedPayment.fee,
 
       method:
-        selectedPayment.method,
+        'Awaiting library confirmation',
 
-      status:'Paid'
+      status:'Pending'
 
     };
 
@@ -3072,7 +3029,7 @@ async function completeDemoPayment(){
         selectedPayment.fee,
 
       paymentStatus:
-        'Paid',
+        'Pending',
 
       startDate:
         today
@@ -3102,73 +3059,6 @@ async function completeDemoPayment(){
     );
 
 
-    /* =========================
-       UPDATE STUDENT
-    ========================= */
-
-    try{
-
-      const students =
-        await apiJson(
-          API.students
-        );
-
-
-      const student =
-        students.find(
-          s =>
-            s.studentId ===
-            studentId
-        );
-
-
-      if(student){
-
-        await apiJson(
-          API.students+'/'+
-          encodeURIComponent(
-            student.id
-          ),
-          {
-
-            method:'PUT',
-
-            body:
-              JSON.stringify({
-
-                name:
-                  student.name,
-
-                email:
-                  student.email,
-
-                phone:
-                  student.phone,
-
-                studentId:
-                  student.studentId,
-
-                booksIssued:
-                  student.booksIssued || 0,
-
-                subscription:
-                  selectedPayment.plan
-
-              })
-
-          }
-        );
-      }
-
-    }catch(studentError){
-
-      console.warn(
-        'Student subscription update skipped:',
-        studentError
-      );
-    }
-
-
     document
       .getElementById(
         'paymentModal'
@@ -3186,13 +3076,10 @@ async function completeDemoPayment(){
 
       summary.textContent =
         selectedPayment.plan+
-        ' Plan • ₹'+
+        ' Plan request • ₹'+
         selectedPayment.fee
           .toLocaleString('en-IN')+
-        ' • Paid • Valid until '+
-        expiry.toLocaleDateString(
-          'en-GB'
-        );
+        ' • Pending library staff approval. Validity starts after approval.';
     }
 
 
@@ -3200,9 +3087,9 @@ async function completeDemoPayment(){
 
 
     notify(
-      'Payment Successful ✓',
+      'Request Submitted ✓',
 
-      'Payment and subscription saved to database.',
+      'Your subscription request is pending. No payment has been processed.',
 
       'success'
     );
@@ -3469,7 +3356,8 @@ async function login(){
 
           body:JSON.stringify({
             username,
-            password
+            password,
+            role
           })
         }
       );
@@ -3477,11 +3365,19 @@ async function login(){
 
     if(!data || !data.success){
 
-      notify(
-        'Login Failed',
-        'Invalid username or password.',
-        'error'
-      );
+      if(data?.role&&role&&data.role.toLowerCase()!==role.toLowerCase()){
+        notify(
+          'Role Mismatch',
+          'This account is registered as '+data.role+'.',
+          'error'
+        );
+      }else{
+        notify(
+          'Login Failed',
+          'Invalid username or password.',
+          'error'
+        );
+      }
 
       return;
     }
@@ -3499,6 +3395,7 @@ async function login(){
       data.role.toLowerCase() !==
       role.toLowerCase()
     ){
+      await apiJson(API.users+'/logout',{method:'POST'});
 
       notify(
         'Role Mismatch',

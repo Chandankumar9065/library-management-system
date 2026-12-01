@@ -6,6 +6,7 @@ import com.example.librarymanagementsystem.entity.User;
 import com.example.librarymanagementsystem.repository.StudentRepository;
 import com.example.librarymanagementsystem.repository.UserRepository;
 import org.junit.jupiter.api.Test;
+import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.server.ResponseStatusException;
@@ -115,12 +116,39 @@ class UserControllerTest {
         request.username = "ASHA@example.com";
         request.password = "legacyPassword";
 
-        UserController.LoginResponse response = controller.login(request);
+        MockHttpServletRequest servletRequest = new MockHttpServletRequest();
+        UserController.LoginResponse response = controller.login(request, servletRequest);
 
         assertTrue(response.success);
         assertTrue(passwordEncoder.matches("legacyPassword", user.getPassword()));
         assertEquals(student.getStudentId(), response.studentId);
+        assertEquals("asha@example.com", servletRequest.getSession(false)
+                .getAttribute("authenticatedUsername"));
+        assertEquals("student", servletRequest.getSession(false)
+                .getAttribute("authenticatedRole"));
         verify(users).save(user);
+    }
+
+    @Test
+    void loginRoleMismatchDoesNotCreateAnAuthenticatedSession() {
+        User user = new User();
+        user.setUsername("asha@example.com");
+        user.setPassword(passwordEncoder.encode("legacyPassword"));
+        user.setRole("student");
+        user.setActive(true);
+        when(users.findByUsernameIgnoreCase(anyString())).thenReturn(Optional.of(user));
+
+        UserController.LoginRequest request = new UserController.LoginRequest();
+        request.username = "asha@example.com";
+        request.password = "legacyPassword";
+        request.role = "admin";
+
+        MockHttpServletRequest servletRequest = new MockHttpServletRequest();
+        UserController.LoginResponse response = controller.login(request, servletRequest);
+
+        assertFalse(response.success);
+        assertEquals("student", response.role);
+        assertEquals(null, servletRequest.getSession(false));
     }
 
     @Test

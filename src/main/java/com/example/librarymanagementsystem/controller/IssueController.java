@@ -2,6 +2,8 @@ package com.example.librarymanagementsystem.controller;
 
 import com.example.librarymanagementsystem.entity.*;
 import com.example.librarymanagementsystem.repository.*;
+import com.example.librarymanagementsystem.security.SessionIdentity;
+import jakarta.servlet.http.HttpSession;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.http.HttpStatus;
 import org.springframework.transaction.annotation.Transactional;
@@ -36,8 +38,19 @@ public class IssueController {
     // GET ALL ISSUES
     // =========================
     @GetMapping
-    public List<Issue> all() {
-        return issues.findAll();
+    public List<Issue> all(HttpSession session) {
+        if (SessionIdentity.isAdmin(session)) {
+            return issues.findAll();
+        }
+        String studentId = SessionIdentity.currentStudent(session, students)
+                .map(Student::getStudentId)
+                .orElse(null);
+        if (studentId == null) {
+            return List.of();
+        }
+        return issues.findAll().stream()
+                .filter(issue -> studentId.equalsIgnoreCase(issue.getStudentId()))
+                .toList();
     }
 
     // =========================
@@ -101,9 +114,13 @@ public class IssueController {
     // GET ISSUE BY ISSUE CODE
     // =========================
     @GetMapping("/{code}")
-    public Issue byCode(@PathVariable String code) {
-
-        return issues.findByIssueCode(code).orElse(null);
+    public Issue byCode(@PathVariable String code, HttpSession session) {
+        Issue issue = issues.findByIssueCode(code).orElse(null);
+        if (issue != null
+                && !SessionIdentity.ownsStudentId(session, issue.getStudentId(), students)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Issue record not found.");
+        }
+        return issue;
     }
 
     // =========================
