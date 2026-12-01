@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Library Management System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/style.css?v=auth-ui-3">
+<style>
+.login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:28px;position:relative;overflow:hidden;background:radial-gradient(circle at 12% 15%,rgba(255,255,255,.18),transparent 28%),radial-gradient(circle at 88% 82%,rgba(79,172,254,.25),transparent 30%),linear-gradient(135deg,#6654e8 0%,#8170f5 48%,#32a8e0 100%)}
+.login{background-size:140% 140%;animation:loginGradientShift 16s ease infinite}
+.login::before,.login::after{content:"";position:absolute;border-radius:50%;pointer-events:none;animation:loginFloat 9s ease-in-out infinite}
+.login::before{width:230px;height:230px;top:-90px;left:-70px;background:rgba(255,255,255,.09)}
+.login::after{width:310px;height:310px;right:-130px;bottom:-150px;background:rgba(255,255,255,.08);animation-delay:-4s}
+.login-box-pro{width:min(430px,calc(100vw - 34px));padding:34px;position:relative;z-index:2;border:1px solid rgba(255,255,255,.72);border-radius:28px;background:rgba(250,252,255,.94);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 30px 80px rgba(30,24,95,.28);animation:loginCardIn .65s cubic-bezier(.2,.8,.2,1)}
+.login-hero{display:flex;align-items:center;gap:16px;margin-bottom:25px}
+.login-brand-icon{width:62px;height:62px;min-width:62px;display:grid;place-items:center;border-radius:20px;font-size:30px;color:#fff;background:linear-gradient(135deg,#6755e8,#8c78ff);box-shadow:0 14px 30px rgba(103,85,232,.28);animation:iconFloat 4s ease-in-out infinite}
+.login-kicker{font-size:10px;font-weight:800;letter-spacing:2px;color:#6b59e8;margin-bottom:5px}
+.login-hero h1{margin:0;font-family:Poppins,Inter,sans-serif;font-size:29px;font-weight:800;letter-spacing:-.6px;color:#20273a}
+.login-hero p{margin:7px 0 0;color:#7d8799;font-size:12px;line-height:1.5}
+.login-divider{display:flex;align-items:center;gap:10px;margin:0 0 21px;color:#a0a8b7;font-size:10px;font-weight:800;letter-spacing:.7px;text-transform:uppercase}
+.login-divider:before,.login-divider:after{content:"";height:1px;flex:1;background:linear-gradient(90deg,transparent,#dfe3ec,transparent)}
+.login-field{margin-bottom:16px}
+.login-field label{display:block;margin-bottom:7px;font-size:10px;font-weight:800;letter-spacing:.8px;color:#596479}
+.login-input-wrap{position:relative;display:flex;align-items:center}
+.login-input-wrap input,.login-input-wrap select{width:100%;min-height:49px;padding:0 45px 0 43px;border:1px solid #dfe4ee;border-radius:14px;background:#f8f9fc;color:#263047;font-family:Inter,sans-serif;font-size:13px;outline:none;transition:border-color .22s ease,box-shadow .22s ease,background .22s ease,transform .22s ease}
+.login-input-wrap input::placeholder{color:#a4adbb}
+.login-input-wrap input:focus,.login-input-wrap select:focus{border-color:#7664ef;background:#fff;transform:translateY(-1px);box-shadow:0 0 0 4px rgba(118,100,239,.10),0 9px 22px rgba(56,50,120,.06)}
+.login-input-icon{position:absolute;left:14px;z-index:2;font-size:15px;opacity:.65;transition:transform .2s ease,opacity .2s ease}
+.login-input-wrap:focus-within .login-input-icon{opacity:1;transform:scale(1.08)}
+.password-toggle{position:absolute;right:8px;width:34px;height:34px;border:0;border-radius:10px;background:transparent;cursor:pointer;opacity:.6;transition:.2s ease}
+.password-toggle:hover{opacity:1;background:#efedff;transform:scale(1.05)}
+.login-options{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:2px 0 19px;font-size:11px;color:#7d8799}
+.remember-option{display:flex;align-items:center;gap:7px;cursor:pointer}
+.remember-option input{width:14px;height:14px;accent-color:#6c5ce7;cursor:pointer}
+.login-security{white-space:nowrap;color:#7c8799}
+.login-btn{width:100%;min-height:51px;border:0;border-radius:14px;font-family:Poppins,Inter,sans-serif;font-size:14px;font-weight:800;color:#fff;background:linear-gradient(135deg,#6855e8,#8875f8);box-shadow:0 13px 28px rgba(103,85,232,.28);transition:transform .2s ease,box-shadow .2s ease,filter .2s ease;cursor:pointer}
+.login-btn:hover{transform:translateY(-2px);filter:brightness(1.03);box-shadow:0 17px 34px rgba(103,85,232,.34)}
+.login-btn:active{transform:translateY(0) scale(.99)}
+.login-btn span{display:inline-block;margin-left:8px;font-size:18px;transition:transform .2s ease}
+.login-btn:hover span{transform:translateX(5px)}
+@keyframes loginCardIn{from{opacity:0;transform:translateY(22px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes loginGradientShift{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+@keyframes iconFloat{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-4px) rotate(1deg)}}
+@keyframes loginFloat{0%,100%{transform:translate3d(0,0,0)}50%{transform:translate3d(18px,-14px,0)}}
+@media(max-width:520px){.login{padding:18px}.login-box-pro{padding:25px 21px;border-radius:23px}.login-hero h1{font-size:25px}.login-security{display:none}}
+@media(max-height:700px) and (min-width:521px){.login{padding:12px}.login-box-pro{padding:22px 28px}.login-hero{margin-bottom:14px}.login-brand-icon{width:50px;height:50px;min-width:50px;border-radius:16px;font-size:24px}.login-divider{margin-bottom:12px}.login-field{margin-bottom:10px}.login-input-wrap input,.login-input-wrap select{min-height:42px}.login-options{margin:0 0 12px}.login-btn{min-height:44px}.login-account-actions{margin-top:10px;padding-top:9px}.login-account-link{min-height:35px}}
+@media(prefers-reduced-motion:reduce){.login,.login-box-pro,.login-brand-icon,.login::before,.login::after{animation:none}}
+</style>
+</head>
+<body>
+
+<div id="login" class="login">
+<div class="login-box login-box-pro">
+<div class="login-hero">
+<div class="brand-icon login-brand-icon">📚</div>
+<div><div class="login-kicker">LIBRARY PORTAL</div><h1>Welcome Back</h1><p>Sign in to manage books, students and library transactions.</p></div>
+</div>
+<div class="login-divider"><span>Secure Sign In</span></div>
+<div class="field login-field"><label for="loginUser">USERNAME / EMAIL</label><div class="login-input-wrap"><span class="login-input-icon" aria-hidden="true">👤</span><input id="loginUser" placeholder="Enter your username" autocomplete="username" onkeydown="if(event.key==='Enter') login()"></div></div>
+<div class="field login-field"><label for="loginPass">PASSWORD</label><div class="login-input-wrap"><span class="login-input-icon" aria-hidden="true">🔒</span><input id="loginPass" type="password" placeholder="Enter your password" autocomplete="current-password" onkeydown="if(event.key==='Enter') login()"><button type="button" class="password-toggle" onclick="toggleLoginPassword()" aria-label="Show or hide password">👁</button></div></div>
+<div class="field login-field"><label for="role">LOGIN AS</label><div class="login-input-wrap"><span class="login-input-icon" aria-hidden="true">🎓</span><select id="role"><option value="admin">Admin / Librarian</option><option value="student">Student</option></select></div></div>
+<div class="login-options"><label class="remember-option"><input type="checkbox" id="rememberLogin"><span>Remember me</span></label><span class="login-security">🔐 Secure library access</span></div>
+<button id="loginButton" class="btn full login-btn" onclick="login()">Sign In <span>→</span></button>
+<div class="login-account-actions">
+<button type="button" class="login-account-link login-account-primary" onclick="openRegistrationModal()"><span aria-hidden="true">＋</span> Create student account</button>
+<button type="button" class="login-account-link login-account-secondary" onclick="openPasswordChangeModal()">Change password <span aria-hidden="true">→</span></button>
+</div>
+</div></div>
+
+<div id="registerModal" class="modal-backdrop auth-modal-backdrop" onclick="closeSimpleModal('registerModal',event)">
+<section class="modal auth-modal" role="dialog" aria-modal="true" aria-labelledby="registerTitle" onclick="event.stopPropagation()">
+<header class="auth-modal-header">
+<div class="auth-modal-icon register-icon" aria-hidden="true">✦</div>
+<div class="auth-modal-heading"><span class="auth-eyebrow">STUDENT REGISTRATION</span><h2 id="registerTitle">Create your account</h2><p>Your library journey starts here.</p></div>
+<button type="button" class="auth-close" onclick="closeSimpleModal('registerModal')" aria-label="Close registration">×</button>
+</header>
+<div class="auth-modal-body">
+<div class="auth-note"><span class="auth-note-icon" aria-hidden="true">🎓</span><div><strong>Student account</strong><small>Your unique Student ID is generated automatically.</small></div></div>
+<form class="auth-form" onsubmit="registerStudent();return false;">
+<div class="auth-fields">
+<div class="auth-field"><label for="registerName">FULL NAME</label><input class="auth-input" id="registerName" autocomplete="name" maxlength="120" placeholder="e.g. Asha Sharma" required></div>
+<div class="auth-field auth-field-wide"><label for="registerEmail">EMAIL ADDRESS <span>· YOUR LOGIN ID</span></label><input class="auth-input" id="registerEmail" type="email" autocomplete="email" maxlength="190" placeholder="you@example.com" required></div>
+<div class="auth-field auth-field-wide"><label for="registerPhone">PHONE <span>· OPTIONAL</span></label><input class="auth-input" id="registerPhone" type="tel" autocomplete="tel" maxlength="30" placeholder="Your phone number"></div>
+<div class="auth-field"><label for="registerPassword">PASSWORD</label><input class="auth-input" id="registerPassword" type="password" autocomplete="new-password" minlength="8" placeholder="At least 8 characters" required><small class="auth-field-hint">Maximum 72 UTF-8 bytes.</small></div>
+<div class="auth-field"><label for="registerPasswordConfirm">CONFIRM PASSWORD</label><input class="auth-input" id="registerPasswordConfirm" type="password" autocomplete="new-password" minlength="8" placeholder="Enter it again" required></div>
+</div>
+<div class="auth-form-actions"><button type="button" class="auth-cancel" onclick="closeSimpleModal('registerModal')">Cancel</button><button id="registerButton" type="submit" class="auth-submit">Create account <span aria-hidden="true">→</span></button></div>
+</form>
+</div></section></div>
+
+<div id="passwordChangeModal" class="modal-backdrop auth-modal-backdrop" onclick="closeSimpleModal('passwordChangeModal',event)">
+<section class="modal auth-modal" role="dialog" aria-modal="true" aria-labelledby="passwordChangeTitle" onclick="event.stopPropagation()">
+<header class="auth-modal-header">
+<div class="auth-modal-icon password-icon" aria-hidden="true">⌑</div>
+<div class="auth-modal-heading"><span class="auth-eyebrow">ACCOUNT SECURITY</span><h2 id="passwordChangeTitle">Change your password</h2><p>Choose a password you haven't used before.</p></div>
+<button type="button" class="auth-close" onclick="closeSimpleModal('passwordChangeModal')" aria-label="Close password form">×</button>
+</header>
+<div class="auth-modal-body">
+<div class="auth-note password-note"><span class="auth-note-icon" aria-hidden="true">🔒</span><div><strong>Current password required</strong><small>For your protection, password reset without your current password isn't available.</small></div></div>
+<form class="auth-form" onsubmit="changePassword();return false;">
+<div class="auth-fields">
+<div class="auth-field auth-field-wide"><label for="changePasswordUsername">EMAIL / LOGIN ID</label><input class="auth-input" id="changePasswordUsername" type="text" autocomplete="username" placeholder="Your email or username" required></div>
+<div class="auth-field auth-field-wide"><label for="currentPassword">CURRENT PASSWORD</label><input class="auth-input" id="currentPassword" type="password" autocomplete="current-password" placeholder="Enter current password" required></div>
+<div class="auth-field"><label for="newPassword">NEW PASSWORD</label><input class="auth-input" id="newPassword" type="password" autocomplete="new-password" minlength="8" placeholder="At least 8 characters" required><small class="auth-field-hint">Maximum 72 UTF-8 bytes.</small></div>
+<div class="auth-field"><label for="newPasswordConfirm">CONFIRM NEW PASSWORD</label><input class="auth-input" id="newPasswordConfirm" type="password" autocomplete="new-password" minlength="8" placeholder="Enter it again" required></div>
+</div>
+<div class="auth-form-actions"><button type="button" class="auth-cancel" onclick="closeSimpleModal('passwordChangeModal')">Cancel</button><button id="changePasswordButton" type="submit" class="auth-submit">Update password <span aria-hidden="true">→</span></button></div>
+</form>
+</div></section></div>
+
+<div id="adminApp" class="layout hidden">
+<aside class="sidebar"><div class="logo"><span>📚</span> Library Admin</div><nav class="nav">
+<a class="active" onclick="page('admin-dashboard',this)">🏠 Dashboard</a>
+<a onclick="page('books',this)">📚 Books Management</a>
+<a onclick="page('members',this)">👥 Students / Members</a>
+<a onclick="page('issue',this)">📤 Issue Book</a><a onclick="page('return',this)">📥 Return Book</a>
+<a onclick="page('history',this)">🕘 Issue / Return History</a><a onclick="logout()">🚪 Logout</a>
+</nav></aside>
+<main class="main"><header class="top"><h2>Library Management System</h2><div class="user"><div class="avatar-sm">A</div>Admin / Librarian</div></header>
+<div class="content">
+
+<section id="admin-dashboard" class="page active">
+<div class="cards">
+<div class="card" style="--accent:#6c5ce7"><div class="icon">📚</div><p>Total Books</p><h2 id="dashBooks">0</h2></div>
+<div class="card" style="--accent:#2196f3"><div class="icon">👥</div><p>Total Students</p><h2 id="dashStudents">0</h2></div>
+<div class="card" style="--accent:#ff9f43"><div class="icon">📤</div><p>Issued Books</p><h2 id="dashIssued">0</h2></div>
+<div class="card" style="--accent:#16a085"><div class="icon">📥</div><p>Returned Books</p><h2 id="dashReturned">0</h2></div>
+<div class="card" style="--accent:#ee5253"><div class="icon">⏰</div><p>Overdue Books</p><h2 id="dashOverdue">0</h2></div>
+</div>
+<div class="mini-card-row">
+<div class="mini-card" style="--soft:#e8e5ff;cursor:pointer" onclick="openActiveSubscriptions()"><div class="mini-icon">🎫</div><p>ACTIVE SUBSCRIPTIONS</p><strong id="activeSubCount">0</strong></div>
+<div class="mini-card" style="--soft:#e2f8f2"><div class="mini-icon">🔄</div><p>RENEWALS THIS MONTH</p><strong>—</strong></div>
+<div class="mini-card" style="--soft:#fff0e1"><div class="mini-icon">📅</div><p>EXPIRING THIS WEEK</p><strong>—</strong></div>
+</div>
+<div class="subscription-card" onclick="openSubscriptionModal()" style="cursor:pointer">
+<div class="sub-row"><div><h3>🎟️ Library Subscription</h3><p>Manage student membership plans, renewals and expiry dates from one place.</p></div>
+<div><span id="activePlanSummary" class="plan-pill">0 Active Plans →</span></div></div>
+</div>
+<div class="box" style="margin-top:18px"><div class="head"><h3>✨ Recent Activity</h3><button class="btn" onclick="page('history')">View History</button></div>
+<table><thead><tr><th>Issue ID</th><th>Member</th><th>Book</th><th>Action</th><th>Date</th><th>Status</th></tr></thead>
+<tbody id="recentActivityBody"><tr><td colspan="6" class="empty-state">Loading activity…</td></tr></tbody></table></div>
+</section>
+
+<section id="books" class="page">
+<div class="section-banner"><div class="page-toolbar"><div><h3>📚 Books Management</h3><p>Add, search, edit and manage all library books from here.</p></div>
+<div class="toolbar-actions"><input class="search" placeholder="🔍 Search book..." onkeyup="filterTable('bookTable',this.value)"><button class="btn" onclick="openBookModal()">＋ Add Book</button></div></div></div>
+<div class="box"><table id="bookTable"><thead><tr><th>ID</th><th>Title</th><th>Author</th><th>Category</th><th>ISBN</th><th>Available</th><th>Actions</th></tr></thead>
+<tbody id="bookTableBody"><tr><td colspan="7" class="empty-state">Loading books…</td></tr></tbody></table></div></section>
+
+<section id="members" class="page">
+<div class="section-banner"><div class="page-toolbar"><div><h3>👥 Students / Members</h3><p>Manage student profiles, membership and issued-book information.</p></div>
+<div class="toolbar-actions"><input class="search" placeholder="🔍 Search student..." onkeyup="filterTable('memberTable',this.value)"><button class="btn blue" onclick="openStudentModal()">＋ Add Student</button></div></div></div>
+<div class="box"><table id="memberTable"><thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Phone</th><th>Books Issued</th><th>Subscription</th><th>Actions</th></tr></thead>
+<tbody id="memberTableBody"><tr><td colspan="7" class="empty-state">Loading students…</td></tr></tbody></table></div></section>
+
+<section id="issue" class="page">
+<div class="section-banner"><h3>📤 Issue Book</h3><p>Each issue automatically gets a unique Issue ID. Use that same ID when returning the book.</p></div>
+<div class="box">
+<div class="step-row"><div class="step">1️⃣ <b>Select Student</b><small>Choose member</small></div><div class="step">2️⃣ <b>Select Book</b><small>Choose available book</small></div><div class="step">3️⃣ <b>Confirm Issue</b><small>Generate Issue ID</small></div></div>
+<div class="issue-id-preview"><span>New Issue ID</span><strong id="newIssueIdPreview">ISS-20260923-003</strong></div>
+<div class="form-grid">
+<div class="field"><label>Select Student</label><select id="issueStudent" class="select-box"><option value="">Select student</option><option>Rahul Kumar</option><option>Priya Singh</option></select></div>
+<div class="field"><label>Select Book</label><select id="issueBook" class="select-box"><option value="">Select available book</option><option>Java Programming</option><option>Python</option><option>Database Management</option></select></div>
+<div class="field"><label>Issue Date</label><input id="issueDate" type="date"></div><div class="field"><label>Due Date</label><input id="dueDate" type="date"></div>
+</div>
+<div class="issue-summary" id="issueSummary"></div>
+<div class="form-actions"><button class="btn orange" onclick="issueBook()">📤 Issue Book & Generate ID</button><button class="btn secondary" onclick="clearIssueForm()">↺ Clear Form</button></div>
+</div></section>
+
+<section id="return" class="page">
+<div class="section-banner"><h3>📥 Return Book</h3><p>Choose the Issue ID generated during book issue. Fine is calculated from the due date.</p></div>
+<div class="box">
+<div class="return-lookup">
+<div class="field"><label>Select Issue ID</label><select id="returnIssueId" class="select-box" onchange="loadReturnDetails()"><option value="">Select Issue ID</option></select></div>
+</div>
+<div class="form-grid" style="margin-top:18px">
+<div class="field"><label>Student</label><input id="returnStudent" value="—" readonly></div>
+<div class="field"><label>Book</label><input id="returnBook" value="—" readonly></div>
+<div class="field"><label>Due Date</label><input id="returnDueDate" value="—" readonly></div>
+<div class="field"><label>Return Date</label><input id="returnDate" type="date" onchange="calculateFine()"></div>
+<div class="field"><label>Fine</label><input id="returnFine" value="₹0" readonly></div>
+</div>
+<div class="notice">💡 Fine will be calculated automatically. Example: ₹10 per day after the due date.</div>
+<div class="form-actions"><button class="btn green" onclick="returnBook()">📥 Return Book & Save</button><button class="btn secondary" onclick="clearReturnForm()">↺ Clear Form</button></div>
+</div></section>
+
+<section id="history" class="page"><div class="section-banner"><div class="page-toolbar"><div><h3>🕘 Issue / Return History</h3><p>Every transaction is tracked using its unique Issue ID.</p></div><input class="search" placeholder="🔍 Search history..." onkeyup="filterTable('historyTable',this.value)"></div></div>
+<div class="box"><table id="historyTable"><thead><tr><th>Issue ID</th><th>Student</th><th>Book</th><th>Issue Date</th><th>Due Date</th><th>Return Date</th><th>Fine</th><th>Status</th></tr></thead>
+<tbody id="historyTableBody"><tr><td colspan="8" class="empty-state">Loading issue history…</td></tr></tbody></table></div></section>
+
+</div></main></div>
+
+<div id="studentApp" class="layout hidden">
+<aside class="sidebar"><div class="logo"><span>📚</span> Library</div><nav class="nav">
+<a class="active" onclick="page('student-dashboard',this)">🏠 Dashboard</a><a onclick="page('search-books',this)">🔍 Search Books</a>
+<a onclick="page('available-books',this)">📚 Available Books</a><a onclick="page('my-books',this)">📖 My Issued Books</a>
+<a onclick="page('student-profile',this)">👤 Profile</a><a onclick="logout()">🚪 Logout</a>
+</nav></aside>
+<main class="main"><header class="top"><h2>Student Portal</h2><div class="user"><div class="avatar-sm">S</div>Student</div></header>
+<div class="content">
+<section id="student-dashboard" class="page active"><div class="cards">
+<div class="card" style="--accent:#2196f3"><div class="icon">📚</div><p>Available Books</p><h2 id="studentAvailableBooks">0</h2></div>
+<div class="card" style="--accent:#6c5ce7"><div class="icon">📖</div><p>My Issued Books</p><h2 id="studentIssuedBooks">0</h2></div>
+<div class="card" style="--accent:#ff9f43"><div class="icon">⏰</div><p>Due Soon</p><h2 id="studentDueSoon">0</h2></div>
+<div class="card" style="--accent:#16a085"><div class="icon">💰</div><p>Total Fine</p><h2 id="studentFineTotal">₹0</h2></div>
+</div>
+<div class="subscription-card" style="margin-bottom:18px"><div class="sub-row"><div><h3>🎟️ My Library Subscription</h3><p id="studentSubSummary">No active subscription? Choose a plan and pay online from here.</p></div><div><button class="btn" onclick="openStudentPlans()">Get / Renew Subscription</button></div></div></div>
+<div class="box"><h3>📖 My Current Books</h3><table style="margin-top:16px"><thead><tr><th>Book</th><th>Issue Date</th><th>Due Date</th><th>Fine</th><th>Status</th></tr></thead>
+<tbody id="studentDashboardIssues"><tr><td colspan="5" class="empty-state">Your current issues will appear here.</td></tr></tbody></table></div></section>
+
+<section id="search-books" class="page"><div class="box"><div class="head"><h3>🔍 Search Books</h3><input class="search" placeholder="Search title, author or category..." onkeyup="filterTable('studentBookTable',this.value)"></div>
+<table id="studentBookTable"><thead><tr><th>Title</th><th>Author</th><th>Category</th><th>Availability</th></tr></thead><tbody id="studentBookTableBody">
+<tr><td colspan="4" class="empty-state">Loading books…</td></tr></tbody></table></div></section>
+
+<section id="available-books" class="page"><div class="box"><h3>📚 Available Books</h3><table style="margin-top:16px"><thead><tr><th>ID</th><th>Title</th><th>Author</th><th>Category</th><th>Available</th></tr></thead><tbody id="studentAvailableBooksBody">
+<tr><td colspan="5" class="empty-state">Loading books…</td></tr></tbody></table></div></section>
+
+<section id="my-books" class="page"><div class="box"><h3>📖 My Issued Books</h3><table style="margin-top:16px"><thead><tr><th>Book</th><th>Issue Date</th><th>Due Date</th><th>Fine</th><th>Status</th></tr></thead><tbody id="studentIssuesTableBody">
+<tr><td colspan="5" class="empty-state">Your book history will appear here.</td></tr></tbody></table></div></section>
+
+<section id="student-profile" class="page">
+<div class="box profile-card">
+  <div class="profile-left">
+    <div class="profile-photo" id="profilePhotoView">👨‍🎓</div>
+    <h3 id="profileDisplayName">Rahul Kumar</h3>
+    <p id="profileDisplayId">Student ID: STU001</p>
+    <div class="profile-actions" style="justify-content:center">
+      <button class="btn" onclick="openProfileModal()">✏️ Update Profile</button>
+    </div>
+  </div>
+  <div>
+    <div class="head"><div><h3>👤 Personal Information</h3><p style="margin:5px 0 0;color:#8792a2;font-size:12px">Your library account information</p></div></div>
+    <div class="profile-details">
+      <div class="detail-item"><label>Full Name</label><strong id="profileDisplayName2">Rahul Kumar</strong></div>
+      <div class="detail-item"><label>Email Address</label><strong id="profileDisplayEmail">rahul@gmail.com</strong></div>
+      <div class="detail-item"><label>Student ID</label><strong id="profileDisplayStudentId">STU001</strong></div>
+      <div class="detail-item"><label>Phone Number</label><strong id="profileDisplayPhone">9876543210</strong></div>
+      <div class="detail-item"><label>Books Issued</label><strong id="profileBooksIssued">0 Books</strong></div>
+      <div class="detail-item"><label>Account Status</label><strong><span id="profileAccountStatus" class="badge">Active</span></strong></div>
+    </div>
+  </div>
+</div>
+</section>
+</div></main></div>
+
+
+
+
+<!-- EDIT BOOK MODAL -->
+<div id="editBookModal" class="modal-backdrop" onclick="closeSimpleModal('editBookModal',event)">
+<div class="modal form-modal" onclick="event.stopPropagation()"><div class="modal-head"><h3>✏️ Edit Book</h3><button class="modal-close" onclick="closeSimpleModal('editBookModal')">×</button></div>
+<div class="modal-body"><input type="hidden" id="editBookRow">
+<div class="form-grid">
+<div class="field"><label>BOOK TITLE</label><input id="editBookTitle"></div>
+<div class="field"><label>AUTHOR</label><input id="editBookAuthor"></div>
+<div class="field"><label>CATEGORY</label><select id="editBookCategory" class="select-box"><option>Education</option><option>Programming</option><option>Database</option><option>Science</option><option>Literature</option></select></div>
+<div class="field"><label>ISBN</label><input id="editBookIsbn"></div>
+<div class="field"><label>AVAILABLE</label><select id="editBookAvailable" class="select-box"><option>Yes</option><option>No</option></select></div>
+</div>
+<div class="modal-actions"><button class="action" onclick="closeSimpleModal('editBookModal')">Cancel</button><button class="btn" onclick="saveBookEdit()">✓ Save Changes</button></div>
+</div></div></div>
+
+<!-- EDIT STUDENT MODAL -->
+<div id="editStudentModal" class="modal-backdrop" onclick="closeSimpleModal('editStudentModal',event)">
+<div class="modal form-modal" onclick="event.stopPropagation()"><div class="modal-head" style="background:linear-gradient(135deg,#2196f3,#4facfe)"><h3>✏️ Edit Student</h3><button class="modal-close" onclick="closeSimpleModal('editStudentModal')">×</button></div>
+<div class="modal-body"><input type="hidden" id="editStudentRow">
+<div class="form-grid">
+<div class="field"><label>FULL NAME</label><input id="editStudentName"></div>
+<div class="field"><label>EMAIL</label><input id="editStudentEmail" type="email"></div>
+<div class="field"><label>PHONE</label><input id="editStudentPhone"></div>
+<div class="field"><label>BOOKS ISSUED</label><input id="editStudentBooks" type="number" min="0"></div>
+<div class="field"><label>SUBSCRIPTION</label><select id="editStudentSub" class="select-box"><option>Active</option><option>Expired</option><option>Pending</option></select></div>
+</div>
+<div class="modal-actions"><button class="action" onclick="closeSimpleModal('editStudentModal')">Cancel</button><button class="btn blue" onclick="saveStudentEdit()">✓ Save Changes</button></div>
+</div></div></div>
+
+<!-- DELETE CONFIRM MODAL -->
+<div id="deleteModal" class="modal-backdrop" onclick="closeSimpleModal('deleteModal',event)">
+<div class="modal" onclick="event.stopPropagation()"><div class="modal-head" style="background:linear-gradient(135deg,#e74c3c,#ff7675)"><h3>🗑️ Confirm Delete</h3><button class="modal-close" onclick="closeSimpleModal('deleteModal')">×</button></div>
+<div class="modal-body"><input type="hidden" id="deleteRow"><input type="hidden" id="deleteType">
+<div class="confirm-text">Are you sure you want to delete <strong id="deleteName">this record</strong>? This action will remove the record from the current UI.</div>
+<div class="modal-actions"><button class="action" onclick="closeSimpleModal('deleteModal')">Cancel</button><button class="btn" style="background:linear-gradient(135deg,#e74c3c,#ff7675)" onclick="confirmDelete()">Yes, Delete</button></div>
+</div></div></div>
+
+<!-- ADD BOOK MODAL -->
+<div id="bookModal" class="modal-backdrop" onclick="closeBookModal()">
+<div class="modal form-modal" onclick="event.stopPropagation()"><div class="modal-head"><h3>📚 Add New Book</h3><button class="modal-close" onclick="closeBookModal();resetBookForm()">×</button></div>
+<div class="modal-body"><div class="form-grid">
+<div class="field"><label>BOOK TITLE</label><input id="bookTitle" placeholder="e.g. Java Programming"></div>
+<div class="field"><label>AUTHOR</label><input id="bookAuthor" placeholder="e.g. James Gosling"></div>
+<div class="field"><label>CATEGORY</label><select id="bookCategory" class="select-box"><option>Education</option><option>Programming</option><option>Database</option><option>Science</option><option>Literature</option></select></div>
+<div class="field"><label>ISBN</label><input id="bookIsbn" placeholder="978xxxxxxxxxx"></div>
+<div class="field"><label>QUANTITY</label><input id="bookQty" type="number" min="1" value="1"></div>
+</div><div class="modal-actions"><button class="action" onclick="closeSimpleModal('bookModal');resetBookForm()">Cancel</button><button class="btn" onclick="addBook()">✓ Save Book</button></div></div></div></div>
+
+<!-- ADD STUDENT MODAL -->
+<div id="studentModal" class="modal-backdrop" onclick="closeSimpleModal('studentModal',event)">
+<div class="modal form-modal" onclick="event.stopPropagation()"><div class="modal-head" style="background:linear-gradient(135deg,#2196f3,#4facfe)"><h3>👤 Add New Student</h3><button class="modal-close" onclick="closeSimpleModal('studentModal');resetStudentForm()">×</button></div>
+<div class="modal-body"><div class="form-grid">
+<div class="field"><label>FULL NAME</label><input id="studentName" placeholder="e.g. Rahul Kumar"></div>
+<div class="field"><label>EMAIL</label><input id="studentEmail" type="email" placeholder="student@gmail.com"></div>
+<div class="field"><label>PHONE</label><input id="studentPhone" placeholder="10 digit mobile number"></div>
+<div class="field"><label>STUDENT ID</label><input id="studentId" placeholder="STU003"></div>
+<div class="field"><label>SUBSCRIPTION</label><select id="studentSubscription" class="select-box"><option>Monthly</option><option>Quarterly</option><option>Annual</option></select></div>
+</div><div class="modal-actions"><button class="action" onclick="closeSimpleModal('studentModal');resetStudentForm()">Cancel</button><button class="btn blue" onclick="addStudent()">✓ Save Student</button></div></div></div></div>
+
+
+
+<!-- ACTIVE SUBSCRIPTIONS MODAL -->
+<div id="activeSubscriptionsModal" class="modal-backdrop" onclick="if(event.target === this) closeActiveSubscriptions()">
+<div class="modal form-modal" style="max-width:820px" onclick="event.stopPropagation()">
+<div class="modal-head" style="background:linear-gradient(135deg,#5f48dc,#22b8cf)"><h3>🎫 Active Subscription Members</h3><button class="modal-close" onclick="closeActiveSubscriptions()">×</button></div>
+<div class="modal-body">
+<p style="color:#7c8798;margin-top:0">Students who currently have an active library subscription.</p>
+<div id="activeSubscriptionList" class="subscription-list"></div>
+<div class="modal-actions"><button class="action" onclick="closeActiveSubscriptions()">Close</button></div>
+</div></div></div>
+
+<!-- STUDENT PLANS MODAL -->
+<div id="studentPlansModal" class="modal-backdrop" onclick="closeSimpleModal('studentPlansModal',event)">
+<div class="modal form-modal" style="max-width:950px" onclick="event.stopPropagation()">
+<div class="modal-head" style="background:linear-gradient(135deg,#5f48dc,#8e7cff)"><h3>💳 Choose Your Library Subscription</h3><button class="modal-close" onclick="closeSimpleModal('studentPlansModal')">×</button></div>
+<div class="modal-body">
+<p style="color:#7c8798;margin-top:0">Choose a plan, then continue to secure online payment.</p>
+<div class="plan-grid">
+<div class="plan-card"><h4>Monthly</h4><div class="plan-price">₹500</div><ul><li>30 days access</li><li>Library account active</li><li>Renew anytime</li></ul><button class="btn" onclick="startPayment('Monthly',500)">Pay ₹500</button></div>
+<div class="plan-card"><span class="popular">POPULAR</span><h4>Quarterly</h4><div class="plan-price">₹1,200</div><ul><li>90 days access</li><li>Better value</li><li>Renew anytime</li></ul><button class="btn" onclick="startPayment('Quarterly',1200)">Pay ₹1,200</button></div>
+<div class="plan-card"><h4>Annual</h4><div class="plan-price">₹4,000</div><ul><li>365 days access</li><li>Full-year membership</li><li>Renew anytime</li></ul><button class="btn" onclick="startPayment('Annual',4000)">Pay ₹4,000</button></div>
+</div>
+<div class="notice" style="margin-top:16px">🔒 Online payment UI is ready. For real money collection, connect this checkout to your Razorpay/Stripe backend order API.</div>
+</div></div></div>
+
+<!-- PAYMENT MODAL -->
+<div id="paymentModal" class="modal-backdrop" onclick="closeSimpleModal('paymentModal',event)">
+<div class="modal" onclick="event.stopPropagation()">
+<div class="modal-head" style="background:linear-gradient(135deg,#0ea5a4,#22c55e)"><h3>💳 Secure Online Payment</h3><button class="modal-close" onclick="closeSimpleModal('paymentModal')">×</button></div>
+<div class="modal-body">
+<div class="payment-summary"><span id="paymentPlan">Monthly Subscription</span><strong id="paymentAmount">₹500</strong></div>
+<div class="field"><label>PAYMENT METHOD</label></div>
+<div class="payment-methods"><div class="pay-method selected" onclick="selectPayMethod(this,'UPI')">📱 UPI</div><div class="pay-method" onclick="selectPayMethod(this,'Card')">💳 Card</div><div class="pay-method" onclick="selectPayMethod(this,'Net Banking')">🏦 Net Banking</div></div>
+<div id="paymentFields" class="field"><label>UPI ID</label><input id="upiId" placeholder="example@upi"></div>
+<div class="notice">🔐 In the final Spring Boot version, this button should create a gateway order on the server and verify the payment signature before activating the subscription.</div>
+<div class="modal-actions"><button class="action" onclick="closeSimpleModal('paymentModal')">Cancel</button><button class="btn green" onclick="completeDemoPayment()">Pay Now</button></div>
+</div></div></div>
+
+<!-- SUBSCRIPTION MODAL -->
+<div id="subscriptionModal" class="modal-backdrop" onclick="closeSimpleModal('subscriptionModal',event)">
+<div class="modal form-modal" onclick="event.stopPropagation()">
+<div class="modal-head" style="background:linear-gradient(135deg,#5f48dc,#8e7cff)"><h3>🎟️ Subscription Management</h3><button class="modal-close" onclick="closeSimpleModal('subscriptionModal')">×</button></div>
+<div class="modal-body">
+<div class="form-grid">
+<div class="field"><label>STUDENT</label><select id="subStudent" class="select-box"><option>Rahul Kumar</option><option>Priya Singh</option></select></div>
+<div class="field"><label>PLAN</label><select id="subPlan" class="select-box" onchange="updatePlanFee()"><option value="Monthly">Monthly</option><option value="Quarterly">Quarterly</option><option value="Annual">Annual</option></select></div>
+<div class="field"><label>FEE AMOUNT (₹)</label><input id="subFee" type="number" min="0" placeholder="Enter subscription fee" oninput="updateSubscriptionSummary()"></div>
+<div class="field"><label>PAYMENT STATUS</label><select id="subPaymentStatus" class="select-box" onchange="updateSubscriptionSummary()"><option>Paid</option><option>Pending</option><option>Partial</option></select></div>
+<div class="field"><label>START DATE</label><input id="subStart" type="date" onchange="updateSubscriptionDates()"></div>
+<div class="field"><label>EXPIRY DATE</label><input id="subExpiry" type="date"></div>
+</div>
+<div class="fee-box"><div class="fee-stat"><span>Plan</span><strong id="planFeeLabel">Monthly</strong></div><div class="fee-stat"><span>Fee</span><strong id="planFeeDisplay">₹0</strong></div><div class="fee-stat"><span>Payment</span><strong id="planPaymentDisplay">Paid</strong></div></div>
+<div class="notice" style="margin-top:18px">🎫 Subscription status will be shown in the student's account and dashboard.</div>
+<div class="modal-actions"><button class="action" onclick="closeSimpleModal('subscriptionModal')">Cancel</button><button class="btn" onclick="saveSubscription()">✓ Save Subscription</button></div>
+</div></div></div>
+
+<!-- UPDATE PROFILE MODAL -->
+<div id="profileModal" class="modal-backdrop" onclick="closeProfileModal(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-head">
+      <h3>✏️ Update Profile</h3>
+      <button class="modal-close" onclick="closeProfileModal()">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="photo-upload">
+        <div class="upload-preview" id="uploadPreview">👨‍🎓</div>
+        <div>
+          <strong style="display:block;margin-bottom:8px">Profile Photo</strong>
+          <label class="file-btn">📷 Choose Photo
+            <input id="profilePhotoInput" type="file" accept="image/*" hidden onchange="previewPhoto(event)">
+          </label>
+          <div style="font-size:11px;color:#8a94a6;margin-top:7px">JPG, PNG or WEBP</div>
+        </div>
+      </div>
+      <div class="grid">
+        <div class="field"><label>FULL NAME</label><input id="modalName"></div>
+        <div class="field"><label>EMAIL ADDRESS</label><input id="modalEmail" type="email"></div>
+        <div class="field"><label>STUDENT ID</label><input id="modalStudentId" readonly></div>
+        <div class="field"><label>PHONE NUMBER</label><input id="modalPhone"></div>
+      </div>
+      <div class="modal-actions">
+        <button class="action" onclick="closeProfileModal()">Cancel</button>
+        <button class="btn green" onclick="saveProfile()">✓ Save Changes</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toastWrap"></div>
+<script>function toggleLoginPassword(){const input=document.getElementById('loginPass');const button=document.querySelector('.password-toggle');if(!input)return;const showing=input.type==='text';input.type=showing?'password':'text';if(button)button.textContent=showing?'👁':'🙈';}</script>
+<script src="/js/app.js?v=auth-feedback-1"></script>
+</body>
+</html>
