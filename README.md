@@ -4,8 +4,7 @@ A Spring Boot and MySQL web application for managing library books, students, me
 
 ## Live Demo
 
-- Short link: [https://is.gd/librarymanagementsystem](https://is.gd/librarymanagementsystem)
-- Direct Railway link: [https://library-management-system-production-da47416f.up.railway.app](https://library-management-system-production-da47416f.up.railway.app)
+- Live Render link: [https://library-management-system-0xa6.onrender.com](https://library-management-system-0xa6.onrender.com)
 
 ## Requirements
 
@@ -34,24 +33,25 @@ Alternatively, set the `DB_PASSWORD` environment variable and run `.\mvnw.cmd sp
 - Student subscription submissions are pending requests only; this project does not collect or process real payments.
 - The default `admin` / `admin123` and `student` / `student123` accounts are for local development only. Production mode disables them and requires a separately configured administrator password.
 
-## Deploy to Railway
+## Deploy to Render (Docker) + TiDB Cloud (MySQL)
 
-1. Create a Railway project from this GitHub repository and add a MySQL service.
-2. On the application service, set `SPRING_PROFILES_ACTIVE` to `production`.
-3. Configure these application variables using Railway's reference syntax (replace `MySQL` if your database service has a different name):
+1. Create a free **TiDB Cloud Starter** (MySQL-compatible) cluster and create the `library_management` database.
+2. Create a **Web Service** on Render using this repository with **Docker** runtime (`Free` instance type).
+3. Configure these environment variables on Render:
 
    ```text
-   SPRING_DATASOURCE_URL=jdbc:mysql://${{MySQL.MYSQLHOST}}:${{MySQL.MYSQLPORT}}/${{MySQL.MYSQLDATABASE}}
-   SPRING_DATASOURCE_USERNAME=${{MySQL.MYSQLUSER}}
-   SPRING_DATASOURCE_PASSWORD=${{MySQL.MYSQLPASSWORD}}
+   SPRING_PROFILES_ACTIVE=production
+   SPRING_DATASOURCE_URL=jdbc:mysql://<TIDB_HOST>:4000/library_management?sslMode=VERIFY_IDENTITY&enabledTLSProtocols=TLSv1.2,TLSv1.3
+   SPRING_DATASOURCE_USERNAME=<TIDB_USERNAME>
+   SPRING_DATASOURCE_PASSWORD=<TIDB_PASSWORD>
    ADMIN_USERNAME=your-admin-login
    ADMIN_PASSWORD=a-unique-random-password-at-least-16-characters
    ```
 
-   Enter `ADMIN_PASSWORD` directly in Railway's Variables page; never commit it or share it in chat. Railway supplies `PORT` to the container automatically.
-4. Deploy the application service and open the generated public domain. The first production start creates only the configured admin account; students can register through the app.
+   Enter `ADMIN_PASSWORD` and `SPRING_DATASOURCE_PASSWORD` directly in Render's Environment Variables page; never commit them or share them in chat. Render supplies `PORT` automatically.
+4. Deploy the service and open the generated `onrender.com` URL. The first production start creates only the configured admin account; students can register through the app.
 
-This deploy starts with a new, empty Railway database; it does not copy local student/library records. Railway's Free plan has limited monthly usage and may sleep when idle or stop when its included usage is exhausted. Do not enable a paid plan unless you explicitly choose to.
+This deploy starts with a new, empty database; it does not copy local student/library records. Render's Free plan sleeps after inactivity and may take ~50–100 seconds to wake on the next request.
 
 ## Tests
 
